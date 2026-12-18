@@ -7,7 +7,8 @@ set -euo pipefail
 runner_hygiene
 model=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//')
 mkdir -p out
-variants=$(ls bench/variants | shuf)
+variants=$(ls bench/variants 2>/dev/null | shuf || true)
+[ -n "$variants" ] || exit 0
 for v in $variants; do
   cb work mldsa44-verify --from record --force >/dev/null
   cp -r "bench/variants/$v/." work/mldsa44-verify/src/
